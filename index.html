@@ -1,0 +1,305 @@
+import React, { useState, useEffect } from 'react';
+import { Play, Pause, RotateCcw, Eye, Users } from 'lucide-react';
+
+const GenWarsGame = () => {
+  const [gameStarted, setGameStarted] = useState(false);
+  const [currentMode, setCurrentMode] = useState(null);
+  const [currentWord, setCurrentWord] = useState(null);
+  const [timeLeft, setTimeLeft] = useState(30);
+  const [isRunning, setIsRunning] = useState(false);
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [usedWords, setUsedWords] = useState([]);
+
+  const slangWords = [
+    // Easy - Both generations know
+    { word: "Cringe", gen: "Both", meaning: "Something embarrassing or awkward", difficulty: "easy", oldMeaning: "To recoil in fear", newMeaning: "Anything embarrassing, awkward, or uncomfortable to watch" },
+    { word: "YOLO", gen: "Millennial", meaning: "You Only Live Once - justification for risky decisions", difficulty: "easy" },
+    { word: "Slay", gen: "Both", meaning: "To do something exceptionally well", difficulty: "easy", oldMeaning: "To kill it, do great", newMeaning: "To absolutely dominate or look amazing" },
+    { word: "Vibe Check", gen: "Gen Z", meaning: "Assessing the mood or energy of a situation", difficulty: "easy" },
+    { word: "Ghosting", gen: "Both", meaning: "Suddenly cutting off all communication", difficulty: "easy" },
+    
+    // Medium
+    { word: "No Cap", gen: "Gen Z", meaning: "No lie, for real, I'm being honest", difficulty: "medium" },
+    { word: "Bussin", gen: "Gen Z", meaning: "Really good, especially about food", difficulty: "medium" },
+    { word: "On Fleek", gen: "Millennial", meaning: "On point, perfectly styled", difficulty: "medium" },
+    { word: "Cheugy", gen: "Gen Z", meaning: "Outdated or trying too hard (often aimed at Millennials)", difficulty: "medium" },
+    { word: "Fire", gen: "Both", meaning: "Awesome, amazing, cool", difficulty: "medium", oldMeaning: "Hot, amazing", newMeaning: "Excellent, top-tier" },
+    { word: "Tea", gen: "Both", meaning: "Gossip or juicy information", difficulty: "medium" },
+    { word: "Rent-free", gen: "Gen Z", meaning: "Living in your head constantly (obsessing over something)", difficulty: "medium" },
+    { word: "Basic", gen: "Millennial", meaning: "Mainstream, unoriginal, following trends", difficulty: "medium" },
+    { word: "Hits Different", gen: "Gen Z", meaning: "Has a unique or special impact", difficulty: "medium" },
+    
+    // Tricky
+    { word: "Mid", gen: "Gen Z", meaning: "Mediocre, average, not impressive", difficulty: "tricky" },
+    { word: "NPC Energy", gen: "Gen Z", meaning: "Acting like a background character with no original thoughts", difficulty: "tricky" },
+    { word: "Understood the Assignment", gen: "Gen Z", meaning: "Nailed it perfectly, exceeded expectations", difficulty: "tricky" },
+    { word: "Main Character Energy", gen: "Gen Z", meaning: "Acting like the protagonist of life, confident and bold", difficulty: "tricky" },
+    { word: "Ick", gen: "Gen Z", meaning: "Something that suddenly turns you off about someone", difficulty: "tricky" },
+    { word: "Situationship", gen: "Gen Z", meaning: "More than friends but not officially dating", difficulty: "tricky" },
+    { word: "Periodt", gen: "Gen Z", meaning: "End of discussion, emphasis on a point", difficulty: "tricky" },
+    { word: "Stan", gen: "Both", meaning: "An overzealous or obsessive fan", difficulty: "tricky", oldMeaning: "Eminem song about obsessive fan", newMeaning: "To support something/someone intensely" },
+    { word: "Flex", gen: "Both", meaning: "To show off", difficulty: "tricky" },
+    { word: "Salty", gen: "Both", meaning: "Upset or bitter about something", difficulty: "tricky", oldMeaning: "Angry or upset", newMeaning: "Being bitter or resentful" },
+    { word: "Lowkey/Highkey", gen: "Gen Z", meaning: "Lowkey: subtly/secretly. Highkey: very obviously", difficulty: "tricky" },
+    { word: "Thirsty", gen: "Both", meaning: "Desperately seeking attention or validation", difficulty: "tricky", oldMeaning: "Desperate for attention", newMeaning: "Overly eager, desperate" }
+  ];
+
+  useEffect(() => {
+    let interval;
+    if (isRunning && timeLeft > 0 && !showAnswer) {
+      interval = setInterval(() => {
+        setTimeLeft(prev => prev - 1);
+      }, 1000);
+    } else if (timeLeft === 0) {
+      setIsRunning(false);
+    }
+    return () => clearInterval(interval);
+  }, [isRunning, timeLeft, showAnswer]);
+
+  const startGame = (mode) => {
+    setGameStarted(true);
+    setCurrentMode(mode);
+    pickRandomWord();
+  };
+
+  const pickRandomWord = () => {
+    const availableWords = slangWords.filter(w => !usedWords.includes(w.word));
+    if (availableWords.length === 0) {
+      setUsedWords([]);
+      return pickRandomWord();
+    }
+    const randomWord = availableWords[Math.floor(Math.random() * availableWords.length)];
+    setCurrentWord(randomWord);
+    setTimeLeft(30);
+    setIsRunning(true);
+    setShowAnswer(false);
+    setUsedWords([...usedWords, randomWord.word]);
+  };
+
+  const toggleTimer = () => {
+    setIsRunning(!isRunning);
+  };
+
+  const revealAnswer = () => {
+    setShowAnswer(true);
+    setIsRunning(false);
+  };
+
+  const nextWord = () => {
+    pickRandomWord();
+  };
+
+  const resetGame = () => {
+    setGameStarted(false);
+    setCurrentMode(null);
+    setCurrentWord(null);
+    setTimeLeft(30);
+    setIsRunning(false);
+    setShowAnswer(false);
+    setUsedWords([]);
+  };
+
+  const getDifficultyColor = (difficulty) => {
+    switch(difficulty) {
+      case 'easy': return 'bg-green-500';
+      case 'medium': return 'bg-yellow-500';
+      case 'tricky': return 'bg-red-500';
+      default: return 'bg-gray-500';
+    }
+  };
+
+  const getGenColor = (gen) => {
+    switch(gen) {
+      case 'Millennial': return 'text-pink-400';
+      case 'Gen Z': return 'text-purple-400';
+      case 'Both': return 'text-cyan-400';
+      default: return 'text-white';
+    }
+  };
+
+  if (!gameStarted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-8">
+        <div className="max-w-4xl w-full text-center">
+          <h1 className="text-7xl font-black mb-4 bg-gradient-to-r from-pink-400 via-purple-400 to-blue-400 text-transparent bg-clip-text">
+            GEN WARS
+          </h1>
+          <p className="text-3xl text-slate-300 mb-12 font-light tracking-wide">SLANG SHOWDOWN</p>
+          
+          <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-8 mb-8 border border-slate-700">
+            <p className="text-xl text-slate-300 mb-6">
+              Do you speak <span className="font-bold text-purple-400">Zoomer</span> or are you stuck in <span className="font-bold text-pink-400">2012?</span>
+            </p>
+            <p className="text-lg text-slate-400">
+              Test your knowledge of slang, scenarios, and generational vibes.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <button
+              onClick={() => startGame('guess')}
+              className="group relative bg-gradient-to-br from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white p-12 rounded-2xl transition-all transform hover:scale-105 shadow-2xl"
+            >
+              <Users className="w-16 h-16 mx-auto mb-4" />
+              <h3 className="text-3xl font-bold mb-3">Guess the Generation</h3>
+              <p className="text-lg opacity-90">Which generation uses this slang?</p>
+            </button>
+
+            <button
+              onClick={() => startGame('act')}
+              className="group relative bg-gradient-to-br from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white p-12 rounded-2xl transition-all transform hover:scale-105 shadow-2xl"
+            >
+              <Play className="w-16 h-16 mx-auto mb-4" />
+              <h3 className="text-3xl font-bold mb-3">Act It Out</h3>
+              <p className="text-lg opacity-90">Show the meaning without words!</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-8">
+      <div className="max-w-5xl w-full">
+        {/* Header */}
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h2 className="text-3xl font-bold text-white mb-2">
+              {currentMode === 'guess' ? '🎯 Guess the Generation' : '🎭 Act It Out'}
+            </h2>
+            <p className="text-slate-400">Round timer: Each round is 30 seconds</p>
+          </div>
+          <button
+            onClick={resetGame}
+            className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white px-6 py-3 rounded-xl transition-all"
+          >
+            <RotateCcw className="w-5 h-5" />
+            New Game
+          </button>
+        </div>
+
+        {/* Main Card */}
+        <div className="bg-slate-800/80 backdrop-blur-sm rounded-3xl p-12 shadow-2xl border border-slate-700 mb-8">
+          {/* Timer and Difficulty */}
+          <div className="flex justify-between items-center mb-8">
+            <div className="flex items-center gap-3">
+              <span className="text-slate-400 text-lg">Difficulty:</span>
+              <span className={`${getDifficultyColor(currentWord?.difficulty)} px-4 py-2 rounded-full text-white font-semibold text-sm uppercase`}>
+                {currentWord?.difficulty}
+              </span>
+            </div>
+            <div className="text-right">
+              <div className={`text-6xl font-black ${timeLeft <= 5 ? 'text-red-400 animate-pulse' : 'text-purple-400'}`}>
+                {timeLeft}s
+              </div>
+              <div className="text-slate-400 text-sm mt-1">Time Remaining</div>
+            </div>
+          </div>
+
+          {/* Word Display */}
+          <div className="text-center mb-12">
+            <div className="text-7xl font-black text-white mb-6 leading-tight tracking-tight">
+              {currentWord?.word}
+            </div>
+            
+            {currentMode === 'guess' && !showAnswer && (
+              <div className="text-2xl text-slate-300 space-y-4">
+                <p>Which generation uses this term?</p>
+                <div className="flex justify-center gap-6 mt-8">
+                  <div className="bg-pink-500/20 border-2 border-pink-400 px-8 py-4 rounded-xl">
+                    <span className="text-pink-400 font-bold text-xl">Millennial</span>
+                  </div>
+                  <div className="bg-purple-500/20 border-2 border-purple-400 px-8 py-4 rounded-xl">
+                    <span className="text-purple-400 font-bold text-xl">Gen Z</span>
+                  </div>
+                  <div className="bg-cyan-500/20 border-2 border-cyan-400 px-8 py-4 rounded-xl">
+                    <span className="text-cyan-400 font-bold text-xl">Both</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {currentMode === 'act' && !showAnswer && (
+              <div className="text-2xl text-slate-300">
+                <p>🎭 Act out this term without speaking!</p>
+                <p className="text-lg text-slate-400 mt-4">Others must guess what it means</p>
+              </div>
+            )}
+          </div>
+
+          {/* Answer Section */}
+          {showAnswer && (
+            <div className="bg-slate-900/50 rounded-2xl p-8 border-2 border-purple-500 animate-fadeIn">
+              <div className="text-center mb-6">
+                <div className="text-3xl font-bold mb-4">
+                  <span className="text-slate-400">Generation: </span>
+                  <span className={`${getGenColor(currentWord.gen)} text-4xl`}>{currentWord.gen}</span>
+                </div>
+                <div className="text-2xl text-slate-300 mb-4">
+                  <span className="text-slate-400">Meaning: </span>
+                  <span className="font-semibold">{currentWord.meaning}</span>
+                </div>
+                
+                {currentWord.oldMeaning && currentWord.newMeaning && (
+                  <div className="grid md:grid-cols-2 gap-4 mt-6">
+                    <div className="bg-pink-500/10 border border-pink-400/30 rounded-xl p-4">
+                      <div className="text-pink-400 font-bold mb-2">Old School</div>
+                      <div className="text-slate-300 text-lg">{currentWord.oldMeaning}</div>
+                    </div>
+                    <div className="bg-purple-500/10 border border-purple-400/30 rounded-xl p-4">
+                      <div className="text-purple-400 font-bold mb-2">New School</div>
+                      <div className="text-slate-300 text-lg">{currentWord.newMeaning}</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Progress Bar */}
+          <div className="mt-8">
+            <div className="bg-slate-700 rounded-full h-3 overflow-hidden">
+              <div 
+                className="bg-gradient-to-r from-purple-500 to-pink-500 h-full transition-all duration-1000 ease-linear"
+                style={{ width: `${(timeLeft / 30) * 100}%` }}
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Controls */}
+        <div className="flex justify-center gap-4">
+          <button
+            onClick={toggleTimer}
+            className="flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white px-8 py-4 rounded-xl transition-all text-lg font-semibold shadow-lg"
+          >
+            {isRunning ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
+            {isRunning ? 'Pause' : 'Resume'}
+          </button>
+
+          {!showAnswer && (
+            <button
+              onClick={revealAnswer}
+              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-xl transition-all text-lg font-semibold shadow-lg"
+            >
+              <Eye className="w-6 h-6" />
+              Reveal Answer
+            </button>
+          )}
+
+          {showAnswer && (
+            <button
+              onClick={nextWord}
+              className="flex items-center gap-2 bg-green-600 hover:bg-green-500 text-white px-8 py-4 rounded-xl transition-all text-lg font-semibold shadow-lg"
+            >
+              Next Word →
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default GenWarsGame;
